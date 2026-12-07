@@ -23,7 +23,7 @@ const sourceOptions = [
   ]),
 ];
 
-const productOptions = ["Mentoria individual", "Desafio Sou Segura", "Amor Seguro", "Dignas"];
+const productOptions = ["Mentoria individual", "Workshop Seja Livre", "Amor Seguro", "Dignas"];
 const personalExpenseCategories = [
   "Moradia",
   "Mercado",
@@ -1001,6 +1001,11 @@ function shouldShowCategoryField(kind, scope) {
   return kind === "expense" && scope === "personal";
 }
 
+function fillEditProductSelect(select, product) {
+  const options = product && !productOptions.includes(product) ? [...productOptions, product] : productOptions;
+  fillSelect(select, options, product || productOptions[0]);
+}
+
 function openEditDialog(id) {
   const item = state.transactions.find((transaction) => transaction.id === id);
   if (!item) return;
@@ -1012,7 +1017,7 @@ function openEditDialog(id) {
   form.elements.kind.value = item.kind;
   form.elements.scope.value = item.scope;
   fillSelect(form.elements.source, sourceOptionsFor(item), item.source);
-  fillSelect(form.elements.product, productOptions, item.product || productOptions[0]);
+  fillEditProductSelect(form.elements.product, item.product);
   fillSelect(form.elements.category, personalExpenseCategories, item.category || personalExpenseCategories[0]);
   document.querySelector("#editProductField").hidden = !(item.kind === "income" && item.scope === "business");
   document.querySelector("#editCategoryField").hidden = !shouldShowCategoryField(item.kind, item.scope);
@@ -1037,7 +1042,7 @@ function updateEditSourceOptions() {
   if (!current) return;
   const draft = { ...current, kind: els.editForm.elements.kind.value, scope: els.editForm.elements.scope.value };
   fillSelect(els.editForm.elements.source, sourceOptionsFor(draft), els.editForm.elements.source.value);
-  fillSelect(els.editForm.elements.product, productOptions, current.product || productOptions[0]);
+  fillEditProductSelect(els.editForm.elements.product, current.product);
   fillSelect(els.editForm.elements.category, personalExpenseCategories, current.category || personalExpenseCategories[0]);
   document.querySelector("#editProductField").hidden = !(draft.kind === "income" && draft.scope === "business");
   document.querySelector("#editCategoryField").hidden = !shouldShowCategoryField(draft.kind, draft.scope);
